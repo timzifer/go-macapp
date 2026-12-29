@@ -46,7 +46,8 @@ func dialogChild(how string) {
 	}
 	opened := make(chan struct{}, 4)
 	show := func() {
-		slow := time.AfterFunc(2*time.Minute, hangs("AppKit does not make the alert"))
+		// On a fresh Intel runner of GitHub this took 139 seconds.
+		slow := time.AfterFunc(5*time.Minute, hangs("AppKit does not make the alert"))
 		fmt.Println("answer", dialog(func() { slow.Stop(); opened <- struct{}{} }))
 	}
 	for range 2 {
