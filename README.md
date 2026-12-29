@@ -171,6 +171,18 @@ The text of errors begins with `macapp` instead of `appkit`. Both modules can be
 see each other's claim on the main loop. Numbers such as `appkit#12` in the history belong to the old
 repository.
 
+## Related modules
+
+Small modules for desktop programs in Go. Each can be used on its own, builds without cgo and is under MIT.
+
+| Module | What |
+|---|---|
+| [systray](https://github.com/timzifer/systray) | A system tray icon with a menu, for macOS and Windows |
+| [keryx](https://github.com/timzifer/keryx) | Desktop notifications |
+| [argos](https://github.com/timzifer/argos) | Sleep, wake, display, lock and screen saver events on macOS, Windows and Linux |
+| [go-mactrust](https://github.com/timzifer/go-mactrust) | Secure Enclave, keychain, socket peers and code signatures on macOS |
+| [go-objc](https://github.com/timzifer/go-objc) | The Objective-C runtime: checked binding tables, classes made in Go |
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately, as
