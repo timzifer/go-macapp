@@ -4,6 +4,12 @@
   <img src="docs/images/gopher.png" alt="go-macapp gopher" width="200">
 </p>
 
+[![CI](https://github.com/timzifer/go-macapp/actions/workflows/ci.yml/badge.svg)](https://github.com/timzifer/go-macapp/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/timzifer/go-macapp.svg)](https://pkg.go.dev/github.com/timzifer/go-macapp)
+[![Release](https://img.shields.io/github/v/release/timzifer/go-macapp?sort=semver)](https://github.com/timzifer/go-macapp/releases)
+[![Go version](https://img.shields.io/github/go-mod/go-version/timzifer/go-macapp)](go.mod)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Your Go program as macOS sees it, without cgo.** go-macapp manages `NSApp`, the
 main thread, the main run loop and the services that belong to the program as a
 whole: its bundle, menus, notifications, start at login. It is **not** a set of
