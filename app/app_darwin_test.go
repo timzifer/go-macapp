@@ -17,11 +17,11 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/mainthread"
-	"github.com/timzifer/appkit/menu"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/mainthread"
+	"github.com/timzifer/go-macapp/menu"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 func init() { runtime.LockOSThread() }
@@ -111,13 +111,13 @@ func TestOnSendEventSeesHandlingFlag(t *testing.T) {
 func TestLateRequire(t *testing.T) {
 	nsApp(t)
 	// Adopting a protocol whose methods the class has: added on the fly.
-	if err := Require(Protocol("GoAppKitTestProtocol", MethodDesc{Sel: "isHandlingSendEvent", Types: "c@:", Required: true})); err != nil {
+	if err := Require(Protocol("GoMacappTestProtocol", MethodDesc{Sel: "isHandlingSendEvent", Types: "c@:", Required: true})); err != nil {
 		t.Fatalf("late Require of a satisfiable protocol: %v", err)
 	}
 	// A protocol with a method nobody implements cannot be met.
-	err := Require(Protocol("GoAppKitMissingProtocol", MethodDesc{Sel: "fooBar", Types: "v@:", Required: true}))
+	err := Require(Protocol("GoMacappMissingProtocol", MethodDesc{Sel: "fooBar", Types: "v@:", Required: true}))
 	var inc *IncompatibleError
-	if !errors.Is(err, ErrIncompatibleApp) || !errors.As(err, &inc) || !strings.Contains(inc.Missing, "GoAppKitMissingProtocol") {
+	if !errors.Is(err, ErrIncompatibleApp) || !errors.As(err, &inc) || !strings.Contains(inc.Missing, "GoMacappMissingProtocol") {
 		t.Fatalf("Require of an unmet protocol = %v", err)
 	}
 	// A method with an implementation is added.

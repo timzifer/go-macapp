@@ -21,7 +21,7 @@ var (
 // verifies each pair. The first call decides.
 func Bind() error {
 	bindOnce.Do(func() {
-		bindErr = symbols.Resolve("appkit/focus (Intents)", foundationPath, intentsPath)
+		bindErr = symbols.Resolve("macapp/focus (Intents)", foundationPath, intentsPath)
 	})
 	return bindErr
 }

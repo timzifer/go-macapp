@@ -8,9 +8,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 
-	u "github.com/timzifer/appkit/internal/unotify"
+	u "github.com/timzifer/go-macapp/internal/unotify"
 )
 
 // Settings are the user's notification settings for this application, as

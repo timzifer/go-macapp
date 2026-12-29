@@ -18,7 +18,7 @@
 // # Requirements
 //
 // The process must run from an application bundle (see
-// github.com/timzifer/appkit/cmd/bundle) whose Info.plist has
+// github.com/timzifer/go-macapp/cmd/bundle) whose Info.plist has
 // NSFocusStatusUsageDescription, the sentence the permission dialog shows;
 // cmd/bundle -plist NSFocusStatusUsageDescription="..." adds it. Without it
 // macOS would end the process on the first request, so the functions here
@@ -51,10 +51,10 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/bundle"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/bundle"
+	akobjc "github.com/timzifer/go-objc"
 
-	in "github.com/timzifer/appkit/internal/intents"
+	in "github.com/timzifer/go-macapp/internal/intents"
 )
 
 // UsageDescriptionKey is the Info.plist key with the sentence the
@@ -63,16 +63,16 @@ const UsageDescriptionKey = "NSFocusStatusUsageDescription"
 
 var (
 	// ErrUnsupported: the system lacks INFocusStatusCenter (before macOS 12).
-	ErrUnsupported = errors.New("appkit/focus: not supported on this system")
+	ErrUnsupported = errors.New("macapp/focus: not supported on this system")
 	// ErrNoBundle: the process does not run from an application bundle with
 	// a bundle identifier.
-	ErrNoBundle = errors.New("appkit/focus: the Focus status needs an application bundle with a bundle identifier (see github.com/timzifer/appkit/cmd/bundle)")
+	ErrNoBundle = errors.New("macapp/focus: the Focus status needs an application bundle with a bundle identifier (see github.com/timzifer/go-macapp/cmd/bundle)")
 	// ErrNoUsageDescription: the bundle's Info.plist lacks
 	// NSFocusStatusUsageDescription; macOS would end the process when asked.
-	ErrNoUsageDescription = errors.New("appkit/focus: Info.plist lacks " + UsageDescriptionKey + " (cmd/bundle -plist " + UsageDescriptionKey + "=...)")
+	ErrNoUsageDescription = errors.New("macapp/focus: Info.plist lacks " + UsageDescriptionKey + " (cmd/bundle -plist " + UsageDescriptionKey + "=...)")
 	// ErrNoEntitlement is returned by Current when the process's signature
 	// lacks Entitlement: macOS would report every Focus as off.
-	ErrNoEntitlement = errors.New("appkit/focus: the signature lacks the entitlement " + Entitlement + ", without which macOS reports no Focus")
+	ErrNoEntitlement = errors.New("macapp/focus: the signature lacks the entitlement " + Entitlement + ", without which macOS reports no Focus")
 )
 
 // Authorization is INFocusStatusAuthorizationStatus: whether the user lets

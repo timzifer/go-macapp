@@ -1,11 +1,12 @@
-# appkit
+# go-macapp
 
 <p align="center">
-  <img src="docs/images/gopher.png" alt="appkit gopher" width="200">
+  <img src="docs/images/gopher.png" alt="go-macapp gopher" width="200">
 </p>
 
-appkit manages `NSApp`, the main thread, the main run loop and a few
-application-wide services for Go programs on macOS. It is **not** a set of
+**Your Go program as macOS sees it, without cgo.** go-macapp manages `NSApp`, the
+main thread, the main run loop and the services that belong to the program as a
+whole: its bundle, menus, notifications, start at login. It is **not** a set of
 AppKit bindings: windows, dialogs, the clipboard and the like stay with
 whatever toolkit hosts them (for full bindings see
 [macdriver](https://github.com/progrium/macdriver)).
@@ -13,7 +14,7 @@ whatever toolkit hosts them (for full bindings see
 It exists because a process has one `NSApp`, one main thread and one main
 run loop, and several libraries want them at the same time: a tray icon
 ([systray](https://github.com/timzifer/systray)), session events
-([argos](https://github.com/timzifer/argos)), an embedded browser ([gomium](https://github.com/timzifer/gomium)). appkit is the one place that
+([argos](https://github.com/timzifer/argos)), an embedded browser ([gomium](https://github.com/timzifer/gomium)). go-macapp is the one place that
 creates `NSApp` and decides who drives the loop, so they no longer have to
 agree by convention.
 
@@ -86,50 +87,20 @@ host has its own delegate, features that need the delegate report
 | [`app`](app) | `Install`, `Current`, `Require`, `OnSendEvent`, `FinishLaunching`, `Activate`, activation policy and `ShowInDock`, main menu (`SetMainMenu`, `InstallDefaultMenu`), `SetDockMenu`, `OnOpen` (with cold-start buffer), `OnReopen`, `OnQuit`, `Dock()` badge, icon and attention |
 | [`menu`](menu) | a tree of `menu.Item` values → `NSMenu`; `Update` in place (also while open), `OnWillOpen`/`OnDidClose`; clicks run off the main thread |
 | [`image`](image) | PNG or `image.Image` → `NSImage`, template flag, size in points |
-| [`screen`](screen) | screens, frames, scale, top-left coordinates, mouse position, change events |
-| [`appearance`](appearance) | light/dark, accent color, change events |
 | [`bundle`](bundle) | `IsBundled`, identifier, resource and framework paths, Info.plist values |
 | [`process`](process) | `PreventAppNap`, `OtherInstance` (activate it, hand it URLs) |
 | [`login`](login) | start at login, and launch agents, login items and daemons inside the bundle (`SMAppService`, macOS 13+) |
-| [`secureenclave`](secureenclave) | keep a small secret behind Touch ID or the Apple Watch with a Secure Enclave key (`Available`, `Seal`, `Open`, `OpenAll` for several secrets with one approval); no entitlement, no developer account |
-| [`keychain`](keychain) | small secrets as generic passwords in the login keychain (`Set`, `Get`, `Delete`), readable without a dialog by the program that stored them, e.g. for background work; no entitlement |
-| [`peer`](peer) | the process behind a Unix socket by its audit token (`TokenOf`): PID, PID version, user and group IDs, audit session; `Running` tells whether it is still the same execution |
-| [`codesign`](codesign) | the code signature of a running process by audit token (`Of`, `Satisfies`): system binary, App Store, Developer ID, ad hoc or unsigned, identifier, team ID, a short description for UI; no entitlement |
 | [`notify`](notify) | user notifications (`UNUserNotificationCenter`): `Authorize`, `Send`/`Remove`/`Delivered`, categories with actions and text input, threads, interruption levels (time sensitive), responses, the user's `Settings` (banner or alert, time sensitive, previews, summary); needs a bundle |
 | [`focus`](focus) | whether a Focus is on (`INFocusStatusCenter`, macOS 12+): `Authorize`, `Current`; needs a bundle with `NSFocusStatusUsageDescription` and the Communication Notifications entitlement, so a provisioning profile |
 | [`workspace`](workspace) | open URLs and files, reveal in Finder |
-| [`objc`](objc) | binding tables, strings, blocks, pools, classes and protocols at run time, associated objects |
-| [`cmd/objcgen`](cmd/objcgen) | `symbols.txt` → typed `Cls*`/`Sel*` variables plus a table verified at start-up |
 | [`cmd/bundle`](cmd/bundle) | wraps a binary into a minimal `.app` for development, signed ad hoc or with an identity, entitlements and a provisioning profile: icon, LaunchAgents for `login.Agent`, extra Info.plist strings (`-plist`, for usage descriptions) |
 
-Click and change callbacks (`menu`, `app.OnOpen`, `screen.OnChange`, ...) run
+Click and change callbacks (`menu`, `app.OnOpen`, `app.OnReopen`, ...) run
 on a goroutine of the library's, one at a time, never on the main thread.
-
-## Binding tables for your own messages
-
-Consumers list the messages they send in a `symbols.txt` and generate a
-verified table:
-
-```
-# symbols.txt: <Class> <+|-><selector>
-NSStatusBar +systemStatusBar
-NSStatusItem -button
-```
-
-```go
-//go:generate go run github.com/timzifer/appkit/cmd/objcgen@v0.3.0
-
-err := symbols.Resolve("mylib", "/System/Library/Frameworks/AppKit.framework/AppKit")
-objc.ID(ClsNSStatusBar).Send(SelSystemStatusBar)
-```
-
-A selector that is not listed has no `Sel*` variable and does not compile; a
-selector the system does not answer is reported by `Resolve` instead of
-crashing later.
 
 ## A bundle for development
 
-Notifications ([`notify`](notify)), login items, `secureenclave` and the icon in Touch ID prompts
+Notifications ([`notify`](notify)), login items and the icon in Touch ID prompts
 only work for a process that runs from an `.app` with a bundle identifier.
 [`cmd/bundle`](cmd/bundle) wraps a binary into a minimal one, signs it ad hoc
 and registers it with LaunchServices. It runs on any host (no Xcode tools);
@@ -137,7 +108,7 @@ off macOS it skips signing and registration.
 
 ```sh
 go build -o build/mytray ./cmd/mytray
-go run github.com/timzifer/appkit/cmd/bundle@latest -id dev.example.tray \
+go run github.com/timzifer/go-macapp/cmd/bundle@latest -id dev.example.tray \
     -o ~/Applications/MyTray.app -icon assets/icon-1024.png build/mytray
 ~/Applications/MyTray.app/Contents/MacOS/mytray   # stdout stays in the terminal
 ```
@@ -161,7 +132,7 @@ go run github.com/timzifer/appkit/cmd/bundle@latest -id dev.example.tray \
   where macOS may refuse to register it.
 
 ```sh
-go run github.com/timzifer/appkit/cmd/bundle@latest -id dev.example.notify \
+go run github.com/timzifer/go-macapp/cmd/bundle@latest -id dev.example.notify \
     -o ~/Applications/NotifyDemo.app -sign "Apple Development: Jo Example (ABCDE12345)" \
     -entitlements notify.entitlements -profile NotifyDemo.provisionprofile build/notify-demo
 ```
@@ -174,10 +145,25 @@ images or installers.
 ```sh
 go test ./...                              # needs a Mac with a logged-in session
 CGO_ENABLED=0 go run ./examples/demo       # Dock app with menus, badge, quit handling
-./examples/demo/mkbundle.sh && open "appkitdemo://hello"   # cold start by URL
+./examples/demo/mkbundle.sh && open "macappdemo://hello"   # cold start by URL
 ```
 
 Design notes and measurements: [docs/design.md](docs/design.md).
+
+## Coming from appkit
+
+This was `github.com/timzifer/appkit` until v0.12, and continues here with fewer packages:
+
+| In appkit | Now |
+|---|---|
+| `mainthread`, `app`, `menu`, `image`, `bundle`, `process`, `login`, `notify`, `focus`, `workspace`, `cmd/bundle` | the same names in `github.com/timzifer/go-macapp` |
+| `secureenclave`, `keychain`, `peer`, `codesign` | [go-mactrust](https://github.com/timzifer/go-mactrust) |
+| `objc`, `cmd/objcgen` | [go-objc](https://github.com/timzifer/go-objc) |
+| `screen`, `appearance` | gone; stay with appkit v0.12 if you need them, or open an issue |
+
+The text of errors begins with `macapp` instead of `appkit`. Both modules can be in one program: they
+see each other's claim on the main loop. Numbers such as `appkit#12` in the history belong to the old
+repository.
 
 ## Contributing
 
@@ -186,4 +172,4 @@ described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE).
+[MIT](LICENSE)

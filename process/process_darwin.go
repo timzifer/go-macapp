@@ -12,10 +12,10 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/bundle"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/bundle"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // NSActivityUserInitiatedAllowingIdleSystemSleep: no App Nap, no timer
@@ -47,7 +47,7 @@ func PreventAppNap(reason string) (end func()) {
 }
 
 // ErrNoBundle: single-instance checks go by bundle identifier.
-var ErrNoBundle = errors.New("appkit/process: not running from an application bundle")
+var ErrNoBundle = errors.New("macapp/process: not running from an application bundle")
 
 // Instance is another running process of this application.
 type Instance struct {
@@ -94,7 +94,7 @@ func (i *Instance) Activate() error {
 	var ok bool
 	akobjc.WithPool(func() { ok = objc.Send[bool](i.app, sym.SelActivateWithOptions, uint(activateAllWindows)) })
 	if !ok {
-		return errors.New("appkit/process: could not activate the other instance")
+		return errors.New("macapp/process: could not activate the other instance")
 	}
 	return nil
 }

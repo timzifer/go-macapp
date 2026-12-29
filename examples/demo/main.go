@@ -1,13 +1,13 @@
 //go:build darwin
 
 // Command demo exercises the library in one process: Run owns the loop, a
-// main and a Dock menu, a badge, opened URLs (cold start included), screens,
-// appearance, and quitting with cleanup.
+// main and a Dock menu, a badge, opened URLs (cold start included),
+// and quitting with cleanup.
 //
 //	CGO_ENABLED=0 go run ./examples/demo
 //
 // Opened URLs need a bundle with a URL scheme; see examples/demo/README.md.
-// Every event is also appended to $APPKIT_DEMO_LOG if set, which is how the
+// Every event is also appended to $MACAPP_DEMO_LOG if set, which is how the
 // bundle test reads what happened.
 package main
 
@@ -21,14 +21,12 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/timzifer/appkit/app"
-	"github.com/timzifer/appkit/appearance"
-	"github.com/timzifer/appkit/bundle"
-	"github.com/timzifer/appkit/mainthread"
-	"github.com/timzifer/appkit/menu"
-	"github.com/timzifer/appkit/process"
-	"github.com/timzifer/appkit/screen"
-	"github.com/timzifer/appkit/workspace"
+	"github.com/timzifer/go-macapp/app"
+	"github.com/timzifer/go-macapp/bundle"
+	"github.com/timzifer/go-macapp/mainthread"
+	"github.com/timzifer/go-macapp/menu"
+	"github.com/timzifer/go-macapp/process"
+	"github.com/timzifer/go-macapp/workspace"
 )
 
 func init() { runtime.LockOSThread() } // Run needs the main thread
@@ -36,7 +34,7 @@ func init() { runtime.LockOSThread() } // Run needs the main thread
 func logf(format string, args ...any) {
 	line := fmt.Sprintf(format, args...)
 	log.Print(line)
-	if path := os.Getenv("APPKIT_DEMO_LOG"); path != "" {
+	if path := os.Getenv("MACAPP_DEMO_LOG"); path != "" {
 		if f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
 			_, _ = fmt.Fprintln(f, line)
 			_ = f.Close()
@@ -68,10 +66,6 @@ func main() {
 
 	err := mainthread.Run(ctx, func(ctx context.Context) error {
 		logf("running: mode=%v owner=%q bundled=%v id=%q", mainthread.Mode(), mainthread.Owner(), bundle.IsBundled(), bundle.Identifier())
-		for _, s := range screen.All() {
-			logf("screen %d %q %+v scale %v", s.ID, s.Name, s.Frame, s.Scale)
-		}
-		logf("dark=%v accent=%v mouse=%+v", appearance.Dark(), appearance.Accent(), screen.MouseLocation())
 
 		// Registered after Run started on purpose: what arrived during
 		// launch is buffered and delivered now.
@@ -84,16 +78,11 @@ func main() {
 		}
 		_ = app.OnReopen(func(visible bool) { logf("reopen (visible windows: %v)", visible) })
 
-		removeTheme, _ := appearance.OnChange(func() { logf("appearance changed: dark=%v", appearance.Dark()) })
-		defer removeTheme()
-		removeScreens, _ := screen.OnChange(func() { logf("screens changed: %d", len(screen.All())) })
-		defer removeScreens()
-
 		endNap := process.PreventAppNap("demo")
 		defer endNap()
 
 		clicks := 0
-		items := app.DefaultMenu("AppKit Demo")
+		items := app.DefaultMenu("Macapp Demo")
 		items = append(items, menu.Item{Label: "Demo", Submenu: []menu.Item{
 			{Label: "Count", Key: "k", OnClick: func() {
 				clicks++

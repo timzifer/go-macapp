@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/timzifer/appkit/internal/eventq"
+	"github.com/timzifer/go-macapp/internal/eventq"
 )
 
 func TestSystemErrorIsDenied(t *testing.T) {
@@ -21,7 +21,7 @@ func TestSystemErrorIsDenied(t *testing.T) {
 	if errors.Is(other, ErrDenied) {
 		t.Error("other codes must not match ErrDenied")
 	}
-	if got := notAllowed.Error(); got != "appkit/notify: Notifications are not allowed for this application (UNErrorDomain 1)" {
+	if got := notAllowed.Error(); got != "macapp/notify: Notifications are not allowed for this application (UNErrorDomain 1)" {
 		t.Errorf("Error() = %q", got)
 	}
 }

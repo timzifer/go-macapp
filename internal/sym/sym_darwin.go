@@ -1,6 +1,6 @@
 //go:build darwin
 
-// Package sym is appkit's own binding table (symbols.txt, generated into
+// Package sym is go-macapp's own binding table (symbols.txt, generated into
 // zsymbols_darwin.go), the few C functions it calls, and the geometry types
 // AppKit passes by value. Every other package goes through Bind first.
 package sym
@@ -12,7 +12,7 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/timzifer/appkit/objc"
+	objc "github.com/timzifer/go-objc"
 )
 
 const (
@@ -48,19 +48,19 @@ func Bind() error {
 }
 
 func bind() error {
-	if err := symbols.Resolve("appkit", appKitPath); err != nil {
+	if err := symbols.Resolve("macapp", appKitPath); err != nil {
 		return err
 	}
 	libSystem, err := purego.Dlopen(libSystemPath, purego.RTLD_GLOBAL|purego.RTLD_NOW)
 	if err != nil {
-		return fmt.Errorf("appkit: loading libSystem: %w", err)
+		return fmt.Errorf("macapp: loading libSystem: %w", err)
 	}
 	if MainQueue, err = purego.Dlsym(libSystem, "_dispatch_main_q"); err != nil {
-		return fmt.Errorf("appkit: resolving the main dispatch queue: %w", err)
+		return fmt.Errorf("macapp: resolving the main dispatch queue: %w", err)
 	}
 	cf, err := purego.Dlopen(coreFoundPath, purego.RTLD_GLOBAL|purego.RTLD_NOW)
 	if err != nil {
-		return fmt.Errorf("appkit: loading CoreFoundation: %w", err)
+		return fmt.Errorf("macapp: loading CoreFoundation: %w", err)
 	}
 	// The mode is looked up by name (CFEqual), so our own string serves as
 	// well as the exported constant and spares reading a C global.
@@ -77,7 +77,7 @@ func bind() error {
 		{cf, &CFRunLoopRunInMode, "CFRunLoopRunInMode"},
 	} {
 		if _, err := purego.Dlsym(fn.lib, fn.name); err != nil {
-			return fmt.Errorf("appkit: resolving %s: %w", fn.name, err)
+			return fmt.Errorf("macapp: resolving %s: %w", fn.name, err)
 		}
 		purego.RegisterLibFunc(fn.ptr, fn.lib, fn.name)
 	}

@@ -37,6 +37,6 @@ done
   The commands in `cmd/` are host tools that run on any OS, stdlib only.
 - No `init()` that locks threads or touches AppKit.
 - New Objective-C messages go into the package's `symbols.txt`; run
-  `go generate ./...` and commit the generated file.
+  `go generate ./...` ([go-objc](https://github.com/timzifer/go-objc)) and commit the generated file.
 - Callbacks run on a goroutine of the library's, never on the main thread.
 - Design decisions are recorded in [docs/design.md](docs/design.md).

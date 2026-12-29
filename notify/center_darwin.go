@@ -13,11 +13,11 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/bundle"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/bundle"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/observe"
-	u "github.com/timzifer/appkit/internal/unotify"
+	"github.com/timzifer/go-macapp/internal/observe"
+	u "github.com/timzifer/go-macapp/internal/unotify"
 )
 
 // UserNotifications constants.
@@ -99,7 +99,7 @@ type platformNotifier struct {
 func registerDelegate() error {
 	var err error
 	delegateClass, err = akobjc.RegisterClass(akobjc.ClassDef{
-		Name:      observe.UniqueName("GoAppKitNotifyDelegate"),
+		Name:      observe.UniqueName("GoMacappNotifyDelegate"),
 		Super:     u.ClsNSObject,
 		Protocols: []string{"UNUserNotificationCenterDelegate"},
 		Methods: []objc.MethodDef{
@@ -133,7 +133,7 @@ func registerDelegate() error {
 		},
 	})
 	if err != nil {
-		return fmt.Errorf("appkit/notify: %w", err)
+		return fmt.Errorf("macapp/notify: %w", err)
 	}
 	return nil
 }

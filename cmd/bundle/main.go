@@ -1,14 +1,14 @@
 // Command bundle wraps an executable into a minimal macOS application bundle,
 // enough for APIs that want a bundle identifier, such as notifications,
-// login items (github.com/timzifer/appkit/login) or keychain items behind
-// Touch ID (github.com/timzifer/appkit/secureenclave):
+// login items (github.com/timzifer/go-macapp/login) or keychain items behind
+// Touch ID (github.com/timzifer/go-mactrust/secureenclave):
 //
 //	go build -o build/notify-demo ./examples/notify
-//	go run github.com/timzifer/appkit/cmd/bundle@latest -id dev.example.notify -o ~/Applications/NotifyDemo.app build/notify-demo
+//	go run github.com/timzifer/go-macapp/cmd/bundle@latest -id dev.example.notify -o ~/Applications/NotifyDemo.app build/notify-demo
 //	~/Applications/NotifyDemo.app/Contents/MacOS/notify-demo   # stdout stays in the terminal
 //
 // Pin a version instead of @latest in a Makefile or go generate line. Inside
-// a module that requires appkit, "go run github.com/timzifer/appkit/cmd/bundle"
+// a module that requires go-macapp, "go run github.com/timzifer/go-macapp/cmd/bundle"
 // uses the version in go.mod.
 //
 // The bundle is an agent (LSUIElement): no Dock icon, as befits a tray
@@ -20,11 +20,11 @@
 //
 // Further executables after the first go to Contents/MacOS as well, and each
 // -agent plist goes to Contents/Library/LaunchAgents, where
-// github.com/timzifer/appkit/login.Agent registers it with launchd. That is
+// github.com/timzifer/go-macapp/login.Agent registers it with launchd. That is
 // how a tray application ships a background job (a backup, a sync) that runs
 // while the tray is not running:
 //
-//	go run github.com/timzifer/appkit/cmd/bundle@latest -id dev.example.backup -o ~/Applications/Backup.app \
+//	go run github.com/timzifer/go-macapp/cmd/bundle@latest -id dev.example.backup -o ~/Applications/Backup.app \
 //		-agent dev.example.backup.agent.plist build/backup-tray build/backup-agent
 //
 // An agent plist names its executable with BundleProgram, a path relative to
@@ -33,10 +33,10 @@
 //
 // -plist KEY=VALUE adds a string to Info.plist, such as the usage
 // description a privacy prompt shows (NSFocusStatusUsageDescription for
-// github.com/timzifer/appkit/focus, NSBluetoothAlwaysUsageDescription, ...).
+// github.com/timzifer/go-macapp/focus, NSBluetoothAlwaysUsageDescription, ...).
 // It is repeatable; keys bundle sets itself are refused:
 //
-//	go run github.com/timzifer/appkit/cmd/bundle@latest -id dev.example.notify -o ~/Applications/NotifyDemo.app \
+//	go run github.com/timzifer/go-macapp/cmd/bundle@latest -id dev.example.notify -o ~/Applications/NotifyDemo.app \
 //		-plist NSFocusStatusUsageDescription="Hold approvals back while you focus." build/notify-demo
 //
 // -icon gives the bundle an icon, which notifications and system dialogs
@@ -45,14 +45,14 @@
 // largest Retina size), which bundle converts itself, so no Xcode tools are
 // needed:
 //
-//	go run github.com/timzifer/appkit/cmd/bundle@latest -id dev.example.notify -o ~/Applications/NotifyDemo.app \
+//	go run github.com/timzifer/go-macapp/cmd/bundle@latest -id dev.example.notify -o ~/Applications/NotifyDemo.app \
 //		-icon assets/icon-1024.png build/notify-demo
 //
 // By default the bundle is signed ad hoc, which suits development on this
 // Mac. For entitlements, distribution or notarization, sign with an identity
 // from the keychain:
 //
-//	go run github.com/timzifer/appkit/cmd/bundle@latest -id dev.example.notify -o ~/Applications/NotifyDemo.app \
+//	go run github.com/timzifer/go-macapp/cmd/bundle@latest -id dev.example.notify -o ~/Applications/NotifyDemo.app \
 //		-sign "Apple Development: Jo Example (ABCDE12345)" \
 //		-entitlements notify.entitlements -profile NotifyDemo.provisionprofile build/notify-demo
 //

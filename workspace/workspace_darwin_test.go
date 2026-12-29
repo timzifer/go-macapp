@@ -9,7 +9,7 @@ import (
 )
 
 func TestOpenUnknownScheme(t *testing.T) {
-	u, _ := url.Parse("x-appkit-test-no-such-scheme://nothing")
+	u, _ := url.Parse("x-macapp-test-no-such-scheme://nothing")
 	if err := Open(u); !errors.Is(err, ErrNotOpened) {
 		t.Fatalf("Open = %v, want ErrNotOpened", err)
 	}

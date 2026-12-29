@@ -34,23 +34,23 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/bundle"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/bundle"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
-//go:generate go run ../cmd/objcgen
+//go:generate go run github.com/timzifer/go-objc/cmd/objcgen
 
 const serviceManagementPath = "/System/Library/Frameworks/ServiceManagement.framework/ServiceManagement"
 
 // Errors.
 var (
-	ErrUnsupported = errors.New("appkit/login: needs macOS 13 or later")
-	ErrNoBundle    = errors.New("appkit/login: not running from an application bundle")
+	ErrUnsupported = errors.New("macapp/login: needs macOS 13 or later")
+	ErrNoBundle    = errors.New("macapp/login: not running from an application bundle")
 	// ErrNotFound: the bundle does not contain the agent's or daemon's
 	// plist, or the plist name is not a file name.
-	ErrNotFound = errors.New("appkit/login: service not found in the bundle")
+	ErrNotFound = errors.New("macapp/login: service not found in the bundle")
 )
 
 // Error is an NSError that SMAppService returned.
@@ -61,7 +61,7 @@ type Error struct {
 }
 
 func (e *Error) Error() string {
-	return fmt.Sprintf("appkit/login: %s (%s %d)", e.Description, e.Domain, e.Code)
+	return fmt.Sprintf("macapp/login: %s (%s %d)", e.Description, e.Domain, e.Code)
 }
 
 // Status is SMAppServiceStatus.
@@ -144,7 +144,7 @@ func bind() error {
 			bindErr = err
 			return
 		}
-		if err := symbols.Resolve("appkit/login", serviceManagementPath); err != nil {
+		if err := symbols.Resolve("macapp/login", serviceManagementPath); err != nil {
 			bindErr = fmt.Errorf("%w (%v)", ErrUnsupported, err)
 		}
 	})
@@ -234,7 +234,7 @@ func (s Service) call(sel objc.SEL) error {
 			return
 		}
 		if nsErr == 0 {
-			err = errors.New("appkit/login: failed")
+			err = errors.New("macapp/login: failed")
 			return
 		}
 		err = &Error{

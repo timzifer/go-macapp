@@ -16,9 +16,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // Mode says who drives the main run loop.
@@ -51,10 +51,10 @@ func (m Mode) String() string {
 
 // Errors, re-exported by mainthread.
 var (
-	ErrNotMainThread = errors.New("appkit: must be called on the main thread; lock it with runtime.LockOSThread in an init function of package main")
-	ErrLoopOwned     = errors.New("appkit: the main run loop is already driven by someone else")
-	ErrTerminated    = errors.New("appkit: the application was asked to quit")
-	ErrNoMainLoop    = errors.New("appkit: nobody runs the main run loop; call mainthread.Run from the main goroutine, or run a host toolkit's loop")
+	ErrNotMainThread = errors.New("macapp: must be called on the main thread; lock it with runtime.LockOSThread in an init function of package main")
+	ErrLoopOwned     = errors.New("macapp: the main run loop is already driven by someone else")
+	ErrTerminated    = errors.New("macapp: the application was asked to quit")
+	ErrNoMainLoop    = errors.New("macapp: nobody runs the main run loop; call mainthread.Run from the main goroutine, or run a host toolkit's loop")
 )
 
 // OwnedError is ErrLoopOwned with the owner's name.
@@ -64,7 +64,7 @@ type OwnedError struct {
 }
 
 func (e *OwnedError) Error() string {
-	return fmt.Sprintf("appkit: the main run loop is already driven (%s) by %s", e.Mode, e.Owner)
+	return fmt.Sprintf("macapp: the main run loop is already driven (%s) by %s", e.Mode, e.Owner)
 }
 
 func (e *OwnedError) Is(target error) bool { return target == ErrLoopOwned }

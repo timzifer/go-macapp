@@ -20,13 +20,13 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/dispatch"
-	"github.com/timzifer/appkit/internal/eventq"
-	"github.com/timzifer/appkit/internal/loop"
-	"github.com/timzifer/appkit/internal/observe"
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/dispatch"
+	"github.com/timzifer/go-macapp/internal/eventq"
+	"github.com/timzifer/go-macapp/internal/loop"
+	"github.com/timzifer/go-macapp/internal/observe"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // Policy is the activation policy. The zero value leaves it alone, which is
@@ -73,8 +73,8 @@ type Options struct {
 
 // Errors.
 var (
-	ErrIncompatibleApp = errors.New("appkit: NSApp does not meet a requirement")
-	ErrForeignDelegate = errors.New("appkit: the application delegate belongs to the host; not available")
+	ErrIncompatibleApp = errors.New("macapp: NSApp does not meet a requirement")
+	ErrForeignDelegate = errors.New("macapp: the application delegate belongs to the host; not available")
 )
 
 // IncompatibleError names the class of NSApp and what it lacks.
@@ -84,7 +84,7 @@ type IncompatibleError struct {
 }
 
 func (e *IncompatibleError) Error() string {
-	return fmt.Sprintf("appkit: NSApp (%s) does not provide %s; call app.Require before anything installs NSApp", e.Class, e.Missing)
+	return fmt.Sprintf("macapp: NSApp (%s) does not provide %s; call app.Require before anything installs NSApp", e.Class, e.Missing)
 }
 
 func (e *IncompatibleError) Is(target error) bool { return target == ErrIncompatibleApp }
@@ -331,7 +331,7 @@ func install(opts Options) (objc.ID, error) {
 func create(rs []Requirement) (objc.ID, error) {
 	registerSelectors()
 	def := akobjc.ClassDef{
-		Name:  observe.UniqueName("GoAppKitApplication"),
+		Name:  observe.UniqueName("GoMacappApplication"),
 		Super: sym.ClsNSApplication,
 		Methods: []objc.MethodDef{
 			{Cmd: selSendEvent, Fn: sendEvent},
@@ -400,7 +400,7 @@ func OnSendEvent(hook func(ev objc.ID)) error {
 		own := ownClass != 0 && installed != 0 && realClass(installed) == ownClass
 		mu.Unlock()
 		if !own {
-			err = &IncompatibleError{Class: akobjc.ClassNameOf(Current()), Missing: "a sendEvent: hook (NSApp is not appkit's class)"}
+			err = &IncompatibleError{Class: akobjc.ClassNameOf(Current()), Missing: "a sendEvent: hook (NSApp is not go-macapp's class)"}
 			return
 		}
 		sendEventHooks = append(sendEventHooks, hook)
@@ -442,7 +442,7 @@ func setDelegate(app objc.ID) error {
 	}
 	registerSelectors()
 	cls, err := akobjc.RegisterClass(akobjc.ClassDef{
-		Name:      observe.UniqueName("GoAppKitDelegate"),
+		Name:      observe.UniqueName("GoMacappDelegate"),
 		Super:     sym.ClsNSObject,
 		Protocols: []string{"NSApplicationDelegate"},
 		Methods: []objc.MethodDef{
@@ -690,7 +690,7 @@ func ensureAppleEvents() error {
 func installAppleEvents() error {
 	registerSelectors()
 	cls, err := akobjc.RegisterClass(akobjc.ClassDef{
-		Name:  observe.UniqueName("GoAppKitAppleEvents"),
+		Name:  observe.UniqueName("GoMacappAppleEvents"),
 		Super: sym.ClsNSObject,
 		Methods: []objc.MethodDef{{Cmd: selHandleAE, Fn: func(_ objc.ID, _ objc.SEL, ev, _ objc.ID) {
 			handleAppleEvent(ev)

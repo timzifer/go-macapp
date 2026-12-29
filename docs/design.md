@@ -7,7 +7,9 @@ open, and what was measured on the way (macOS 27, Apple silicon).
 
 ## Open questions of the concept
 
-1. **Name.** AppKit, `github.com/timzifer/appkit`, macOS only.
+1. **Name.** `appkit` until v0.12, now go-macapp, because it does not bind AppKit. macOS only.
+   The key that marks who drives the loop is still `github.com/timzifer/appkit/loop.owner`, so that
+   an old and a new copy in one process see each other. It must never change.
 
 2. **Does dequeuing events serve the main queue?** Yes, measured:
    `nextEventMatchingMask:untilDate:distantPast inMode:NSDefaultRunLoopMode
@@ -25,7 +27,7 @@ open, and what was measured on the way (macOS 27, Apple silicon).
    that declares the same protocol is remapped to the registered one.
    *Not yet verified against a real CEF build.*
 
-4. **Go version.** purego v0.11.3 itself requires `go 1.25`, so appkit does
+4. **Go version.** purego v0.11.3 itself requires `go 1.25`, so this does
    too. gomium (`go 1.23.2`) has to move to 1.25 to use it.
 
 5. **purego callback slots.** Fixed, not per menu, item or observer: 1
@@ -49,63 +51,7 @@ open, and what was measured on the way (macOS 27, Apple silicon).
    after AppKit's own and before the launch's events are dispatched.
    *Cold start under a foreign host not yet measured.*
 
-8. **Secure Enclave without blocks.** `secureenclave.Open` does not call
-   `evaluatePolicy:localizedReason:reply:`. It puts an `LAContext` with
-   `localizedReason` into the attributes of `SecKeyCreateWithData`
-   (`kSecUseAuthenticationContext`); `SecKeyCreateDecryptedData` then shows
-   the system dialog and blocks until the person decides. No callback slot,
-   no main queue; a cancelled `ctx` sends `invalidate` to the context, which
-   ends the pending call with `LAErrorAppCancel`. The wrapped key is the
-   `toid` attribute of the key (as in timzifer/yardpass's spike), not
-   `SecKeyCopyExternalRepresentation`. The access control of a key is read
-   from the description of its `SecAccessControl` (there is no public
-   accessor): operations and constraints sorted, the finger hashes of
-   `pbioc`/`pbioh` dropped, then compared with the description of a new
-   one with the same flags. On top, the key must refuse to decrypt with an
-   `LAContext` whose `interactionNotAllowed` is set.
-
-9. **Keychain: login keychain, Objective-C dictionaries.** `keychain` uses
-   `SecItemAdd`/`SecItemCopyMatching`/`SecItemUpdate`/`SecItemDelete` on
-   generic passwords without `kSecUseDataProtectionKeychain`: the data
-   protection keychain needs a keychain access group and so a team ID. The
-   login keychain's default access list trusts the creating program's code
-   signature, which is enough for items the same program reads back; an ad
-   hoc signature changes with every build, so a rebuilt program asks once
-   more. Queries are `NSMutableDictionary` values (toll-free bridged to
-   `CFDictionary`) from the package's `symbols.txt`, as in `secureenclave`;
-   the C functions and `kSec*` constants are resolved by hand, and the
-   package does not load AppKit. Measured: `SecItemUpdate` with empty
-   `kSecValueData` returns `errSecSuccess` but keeps the old data, so `Set`
-   deletes and adds the item for an empty secret.
-
-10. **Peers by audit token.** `peer` reads `LOCAL_PEERTOKEN` with
-    `getsockopt` from libSystem (purego, no cgo), after `getsockname` has
-    shown an `AF_UNIX` socket: `SOL_LOCAL` is 0, which on other sockets is
-    `IPPROTO_IP`, where option 6 means something else. The token's eight
-    words are decoded in libbsm's order (auid, euid, egid, ruid, rgid, pid,
-    asid, pid version). `Running` compares the PID version with
-    `proc_pidinfo(PROC_PIDUNIQIDENTIFIERINFO)`, whose
-    `proc_uniqidentifierinfo` (56 bytes, `p_idversion` at offset 32) is not
-    in the public SDK; a different size is reported as `ErrUnsupported`.
-    It answers for processes of other users (launchd) and needs no
-    `task_name_for_pid`, which fails for them. purego reports errno as a
-    64-bit load of the 32-bit `errno`; only the low half counts.
-
-11. **Code signatures by audit token.** `codesign` looks the guest up with
-    `SecCodeCopyGuestWithAttributes` and `kSecGuestAttributeAudit`, so the
-    answer is for the execution the token names; a process that exited
-    gives OSStatus 100003 (UNIX `ESRCH`), one that exec'd
-    `errSecCSNoSuchCode`, both `ErrNoProcess`. Validity is
-    `SecCodeCheckValidity` without a requirement; the kind comes from
-    requirements evaluated against the chain (`anchor apple` plus
-    `kSecCodeInfoPlatformIdentifier` for system binaries, the Mac App Store
-    leaf marker `1.2.840.113635.100.6.1.9`, Apple's Developer ID
-    requirement, `anchor apple generic`), never from certificate names,
-    which only feed the description. Measured: 1-2 ms for the lookup, 2-6
-    ms for the first validity check (Chrome), well under 1 ms for each
-    requirement after it.
-
-12. **Notifications moved here from systray.** `UNUserNotificationCenter`
+8. **Notifications moved here from systray.** `UNUserNotificationCenter`
     has one delegate per process, which receives every response: a
     process-wide owner like `NSApp` or the run loop. `notify` registers
     its delegate class under a unique name (as `observe.UniqueName` does
@@ -123,7 +69,7 @@ open, and what was measured on the way (macOS 27, Apple silicon).
     error and delivered as active. systray/notify is a portable facade
     over this package.
 
-13. **Focus status needs a restricted entitlement.** `focus` reads
+9. **Focus status needs a restricted entitlement.** `focus` reads
     `-[INFocusStatusCenter focusStatus].isFocused`. Measured on macOS 27
     with a bundle signed ad hoc: `Authorize` shows the dialog and reports
     authorized, but donotdisturbd drops the connection ("XPC connection
@@ -147,26 +93,13 @@ open, and what was measured on the way (macOS 27, Apple silicon).
     process on the request, so every call checks for it;
     `cmd/bundle -plist KEY=VALUE` adds such strings.
 
-14. **Notification settings.** `notify.Settings` is
+10. **Notification settings.** `notify.Settings` is
     `getNotificationSettingsWithCompletionHandler:`, mapped value for
     value (the Go constants equal Apple's raw values, so a value from a
     later system still shows in `String`). Measured before any
     notification request: authorization not determined, banner style,
     alert, sound and badge "not supported", previews "when
     authenticated".
-
-15. **Several secrets, one approval.** `secureenclave.OpenAll` restores
-    every key with the same `LAContext` (`kSecUseAuthenticationContext`)
-    and decrypts them one after the other; only the first decryption
-    shows the dialog. Measured on macOS 27 with Touch ID: three keys, one
-    touch, 2.5-3.8 s in all, the time of the touch; no
-    `evaluateAccessControl:` needed. From the second key on the context
-    has `interactionNotAllowed` set, so a key the first approval does not
-    cover fails instead of asking again, and `check` has already refused
-    every key whose access control differs from the one `Seal` gives.
-    The context is invalidated when the call returns; a second `OpenAll`
-    asks again (measured: it showed a new dialog). Not yet tried: the
-    approval by Apple Watch instead of Touch ID.
 
 ## Lessons from testing
 
@@ -209,13 +142,6 @@ open, and what was measured on the way (macOS 27, Apple silicon).
   `terminate:`. After a yes, while `Run`'s `fn` cleans up, it still works: that
   way a user gets rid of a program that hangs.
 
-- **Touch ID, by hand.** `secureenclave`'s manual test
-  (`APPKIT_TEST_TOUCHID=1 go test -run Manual -v ./secureenclave`) passed
-  on macOS 27 with Touch ID: a touch returns the secret, Cancel gives
-  `ErrCancelled`, and a context that ends closes the dialog
-  (`context.DeadlineExceeded`). Changing the enrolled fingers is not yet
-  tried.
-
 ## Acceptance criteria (concept) and where they stand
 
 | Criterion | State |
@@ -224,7 +150,7 @@ open, and what was measured on the way (macOS 27, Apple silicon).
 | second `Run`/`ExternalPump` → `ErrLoopOwned`, also from a second copy | done: `mainthread` tests; the second copy is simulated by its marker on `NSApp` |
 | Cmd-Q, Dock Quit, logout end `ctx`; the process ends only after `fn` | done for `terminate:` and the quit Apple Event (`app` subprocess test, demo bundle with `osascript ... to quit`); logout itself not tested |
 | cold start by file or `myapp://` link reaches `OnOpen` registered after `Install` | done for URLs with the demo bundle; files go through the same delegate method |
-| `CGO_ENABLED=0 GOOS=darwin go build` | done for appkit and argos (arm64, amd64); systray follows |
+| `CGO_ENABLED=0 GOOS=darwin go build` | done for this and argos (arm64, amd64); systray follows |
 
 ## Testing
 
@@ -237,8 +163,8 @@ LaunchServices:
 
 ```sh
 ./examples/demo/mkbundle.sh /tmp/demo.log
-open "appkitdemo://cold"; sleep 2; open "appkitdemo://warm"
-build/AppKitDemo.app/Contents/MacOS/AppKitDemo "appkitdemo://second"   # hands over, exits
-osascript -e 'tell application id "com.github.timzifer.appkit.demo" to quit'
+open "macappdemo://cold"; sleep 2; open "macappdemo://warm"
+build/MacappDemo.app/Contents/MacOS/MacappDemo "macappdemo://second"   # hands over, exits
+osascript -e 'tell application id "com.github.timzifer.go-macapp.demo" to quit'
 cat /tmp/demo.log
 ```

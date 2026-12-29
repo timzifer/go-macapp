@@ -29,13 +29,13 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/dispatch"
-	"github.com/timzifer/appkit/internal/loop"
-	"github.com/timzifer/appkit/internal/nsapp"
-	"github.com/timzifer/appkit/internal/observe"
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/dispatch"
+	"github.com/timzifer/go-macapp/internal/loop"
+	"github.com/timzifer/go-macapp/internal/nsapp"
+	"github.com/timzifer/go-macapp/internal/observe"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // State says who drives the main run loop.
@@ -125,7 +125,7 @@ var (
 // other copies.
 func ownerName(what string) string {
 	ownerOnce.Do(func() {
-		owner = "github.com/timzifer/appkit"
+		owner = "github.com/timzifer/go-macapp"
 		if bi, ok := debug.ReadBuildInfo(); ok {
 			for _, m := range bi.Deps {
 				if m.Path == owner {
@@ -227,7 +227,7 @@ func keepStopping(app objc.ID, returned <-chan struct{}) {
 	stopperOnce.Do(func() {
 		selStopNow = objc.RegisterName("goAppKitStop")
 		cls, err := akobjc.RegisterClass(akobjc.ClassDef{
-			Name:  observe.UniqueName("GoAppKitStopper"),
+			Name:  observe.UniqueName("GoMacappStopper"),
 			Super: sym.ClsNSObject,
 			Methods: []objc.MethodDef{{Cmd: selStopNow, Fn: func(objc.ID, objc.SEL) {
 				stopSent.Store(false)

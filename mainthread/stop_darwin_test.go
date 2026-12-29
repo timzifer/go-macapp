@@ -13,8 +13,8 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/internal/nsapp"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/internal/nsapp"
+	akobjc "github.com/timzifer/go-objc"
 )
 
 // dialog shows an invisible alert and returns the answer. It calls ready when
@@ -133,7 +133,7 @@ func handler(f func()) {
 	handlers++
 	sel := objc.RegisterName("goAppKitTest")
 	cls, err := akobjc.RegisterClass(akobjc.ClassDef{
-		Name:    fmt.Sprint("GoAppKitTestHandler", handlers),
+		Name:    fmt.Sprint("GoMacappTestHandler", handlers),
 		Super:   objc.GetClass("NSObject"),
 		Methods: []objc.MethodDef{{Cmd: sel, Fn: func(objc.ID, objc.SEL) { f() }}},
 	})

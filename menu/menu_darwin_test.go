@@ -12,10 +12,10 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/sym"
-	"github.com/timzifer/appkit/mainthread"
+	"github.com/timzifer/go-macapp/internal/sym"
+	"github.com/timzifer/go-macapp/mainthread"
 )
 
 func init() { runtime.LockOSThread() }

@@ -5,11 +5,11 @@ package app
 import (
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/image"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/image"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/dispatch"
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/dispatch"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // DockTile is the application's tile in the Dock (NSDockTile). It is only

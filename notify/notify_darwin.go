@@ -20,7 +20,7 @@
 // bundle with a bundle identifier: New reports ErrNoBundle for a bare
 // binary (go run, go build); without that check the notification center
 // raises an Objective-C exception and the process dies.
-// github.com/timzifer/appkit/cmd/bundle wraps a binary into a minimal .app
+// github.com/timzifer/go-macapp/cmd/bundle wraps a binary into a minimal .app
 // for development and registers it with LaunchServices, which macOS needs
 // to know the application; keep it out of /tmp. The user has to allow
 // notifications once; Authorize asks.
@@ -49,27 +49,27 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/timzifer/appkit/internal/eventq"
+	"github.com/timzifer/go-macapp/internal/eventq"
 )
 
 var (
 	// ErrUnsupported: the system lacks the UserNotifications classes or
 	// messages this package uses.
-	ErrUnsupported = errors.New("appkit/notify: not supported on this system")
+	ErrUnsupported = errors.New("macapp/notify: not supported on this system")
 	// ErrNoBundle is returned by New on macOS when the process does not run
 	// from an application bundle with a bundle identifier.
-	ErrNoBundle = errors.New("appkit/notify: macOS notifications need an application bundle with a bundle identifier (see github.com/timzifer/appkit/cmd/bundle)")
+	ErrNoBundle = errors.New("macapp/notify: macOS notifications need an application bundle with a bundle identifier (see github.com/timzifer/go-macapp/cmd/bundle)")
 	// ErrDenied is returned by Authorize when notifications are not allowed:
 	// the user or a policy refused, or macOS does not know the application
 	// at all. The latter happens for bundles it cannot register, such as one
 	// under /tmp; build into ~/Applications or another regular folder.
-	ErrDenied = errors.New("appkit/notify: notifications are not allowed for this application")
+	ErrDenied = errors.New("macapp/notify: notifications are not allowed for this application")
 	// ErrInUse is returned by New while another Notifier is open, or
 	// another library (another copy of this one, a host toolkit) has set
 	// the notification center's delegate: there is one per process.
-	ErrInUse = errors.New("appkit/notify: another Notifier is open")
+	ErrInUse = errors.New("macapp/notify: another Notifier is open")
 	// ErrClosed is returned by methods of a closed Notifier.
-	ErrClosed = errors.New("appkit/notify: notifier is closed")
+	ErrClosed = errors.New("macapp/notify: notifier is closed")
 )
 
 // Notification is one notification.
@@ -314,10 +314,10 @@ func (n *Notifier) Send(ctx context.Context, note Notification) (string, error) 
 		return "", err
 	}
 	if note.Level < LevelActive || note.Level > LevelTimeSensitive {
-		return "", fmt.Errorf("appkit/notify: unknown level %v", note.Level)
+		return "", fmt.Errorf("macapp/notify: unknown level %v", note.Level)
 	}
 	if note.RelevanceScore < 0 || note.RelevanceScore > 1 || note.RelevanceScore != note.RelevanceScore {
-		return "", fmt.Errorf("appkit/notify: relevance score %v not in [0, 1]", note.RelevanceScore)
+		return "", fmt.Errorf("macapp/notify: relevance score %v not in [0, 1]", note.RelevanceScore)
 	}
 	if note.ID == "" {
 		note.ID = newID()
@@ -365,21 +365,21 @@ func validateCategories(cats []Category) error {
 	seen := make(map[string]bool, len(cats))
 	for _, c := range cats {
 		if c.ID == "" {
-			return errors.New("appkit/notify: category without ID")
+			return errors.New("macapp/notify: category without ID")
 		}
 		if seen[c.ID] {
-			return fmt.Errorf("appkit/notify: category %q twice", c.ID)
+			return fmt.Errorf("macapp/notify: category %q twice", c.ID)
 		}
 		seen[c.ID] = true
 		actions := make(map[string]bool, len(c.Actions))
 		for _, a := range c.Actions {
 			switch {
 			case a.ID == "":
-				return fmt.Errorf("appkit/notify: category %q: action without ID", c.ID)
+				return fmt.Errorf("macapp/notify: category %q: action without ID", c.ID)
 			case a.ID == DefaultAction || a.ID == DismissAction:
-				return fmt.Errorf("appkit/notify: category %q: action ID %q is reserved", c.ID, a.ID)
+				return fmt.Errorf("macapp/notify: category %q: action ID %q is reserved", c.ID, a.ID)
 			case actions[a.ID]:
-				return fmt.Errorf("appkit/notify: category %q: action %q twice", c.ID, a.ID)
+				return fmt.Errorf("macapp/notify: category %q: action %q twice", c.ID, a.ID)
 			}
 			actions[a.ID] = true
 		}
@@ -414,7 +414,7 @@ type SystemError struct {
 }
 
 func (e *SystemError) Error() string {
-	return fmt.Sprintf("appkit/notify: %s (%s %d)", e.Message, e.Domain, e.Code)
+	return fmt.Sprintf("macapp/notify: %s (%s %d)", e.Message, e.Domain, e.Code)
 }
 
 // Is makes errors.Is(err, ErrDenied) hold for the service's own "not

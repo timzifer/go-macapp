@@ -5,8 +5,8 @@ package externaltest
 import (
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/internal/nsapp"
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/nsapp"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // drainEventsOnly is the event half of Drain, as gomium's

@@ -12,9 +12,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 var (
@@ -33,7 +33,7 @@ func register() error {
 	}
 	selNotify = objc.RegisterName("notify:")
 	class, classErr = akobjc.RegisterClass(akobjc.ClassDef{
-		Name:  uniqueName("GoAppKitObserver"),
+		Name:  uniqueName("GoMacappObserver"),
 		Super: sym.ClsNSObject,
 		Methods: []objc.MethodDef{{Cmd: selNotify, Fn: func(self objc.ID, _ objc.SEL, note objc.ID) {
 			mu.Lock()

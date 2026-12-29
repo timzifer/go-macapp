@@ -14,12 +14,12 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // ErrTimeout is returned by DoTimeout when the main queue did not run the
 // function in time: nobody is running the main run loop.
-var ErrTimeout = errors.New("appkit: main run loop did not respond")
+var ErrTimeout = errors.New("macapp: main run loop did not respond")
 
 // turn is how long queued functions may run before events get their turn. libdispatch
 // serves the main queue until what is there is done, so with one block per

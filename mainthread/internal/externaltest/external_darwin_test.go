@@ -16,9 +16,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/app"
-	"github.com/timzifer/appkit/mainthread"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/app"
+	"github.com/timzifer/go-macapp/mainthread"
+	akobjc "github.com/timzifer/go-objc"
 )
 
 func init() { runtime.LockOSThread() }
@@ -29,7 +29,8 @@ var (
 	eventsServeMainQueue bool
 )
 
-// markerKey mirrors internal/loop: the key every copy of the library uses.
+// markerKey is the key every copy of the library uses, those named appkit too. If this test fails
+// because internal/loop has another one, internal/loop is wrong.
 const markerKey = "github.com/timzifer/appkit/loop.owner"
 
 func TestMain(m *testing.M) {
@@ -40,10 +41,10 @@ func TestMain(m *testing.M) {
 	}
 	ns := objc.ID(nsApp)
 
-	// A second copy of the library (another major version) claimed the loop
+	// A second copy of the library (appkit, as this module was called) claimed the loop
 	// before us: it left its marker on NSApp, which our Go state knows
 	// nothing about.
-	akobjc.SetAssociated(ns, markerKey, akobjc.NSString("1|github.com/timzifer/appkit/v2@v2.0.0 mainthread.Run"), akobjc.AssociateRetain)
+	akobjc.SetAssociated(ns, markerKey, akobjc.NSString("1|github.com/timzifer/appkit@v0.12.1 mainthread.Run"), akobjc.AssociateRetain)
 	foreignClaimErr = mainthread.ExternalPump()
 	akobjc.SetAssociated(ns, markerKey, 0, akobjc.AssociateRetain)
 
@@ -86,7 +87,7 @@ func TestSecondCopyClaimIsSeen(t *testing.T) {
 	if !errors.As(foreignClaimErr, &owned) {
 		t.Fatalf("ExternalPump with a foreign marker = %v, want *OwnedError", foreignClaimErr)
 	}
-	if owned.Mode != mainthread.Owned || owned.Owner != "github.com/timzifer/appkit/v2@v2.0.0 mainthread.Run" {
+	if owned.Mode != mainthread.Owned || owned.Owner != "github.com/timzifer/appkit@v0.12.1 mainthread.Run" {
 		t.Fatalf("OwnedError = %+v", owned)
 	}
 }

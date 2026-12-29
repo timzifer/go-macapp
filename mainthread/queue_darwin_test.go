@@ -12,9 +12,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/internal/dispatch"
-	"github.com/timzifer/appkit/internal/nsapp"
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/dispatch"
+	"github.com/timzifer/go-macapp/internal/nsapp"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // TestOrder: functions run in the order of the calls of one goroutine, and a

@@ -8,9 +8,9 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 
-	in "github.com/timzifer/appkit/internal/intents"
+	in "github.com/timzifer/go-macapp/internal/intents"
 )
 
 // Entitlement is the entitlement donotdisturbd wants before it reports the

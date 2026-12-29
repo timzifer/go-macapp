@@ -16,12 +16,12 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/menu"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/menu"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/dispatch"
-	"github.com/timzifer/appkit/internal/nsapp"
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/dispatch"
+	"github.com/timzifer/go-macapp/internal/nsapp"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // Policy is the activation policy. The zero value, PolicyUnchanged, leaves

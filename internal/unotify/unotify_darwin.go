@@ -21,7 +21,7 @@ var (
 // symbols.txt and verifies each pair. The first call decides.
 func Bind() error {
 	bindOnce.Do(func() {
-		bindErr = symbols.Resolve("appkit/notify (UserNotifications)", foundationPath, userNotificationsPath)
+		bindErr = symbols.Resolve("macapp/notify (UserNotifications)", foundationPath, userNotificationsPath)
 	})
 	return bindErr
 }

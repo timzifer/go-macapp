@@ -7,9 +7,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 
-	u "github.com/timzifer/appkit/internal/unotify"
+	u "github.com/timzifer/go-macapp/internal/unotify"
 )
 
 // TestCategory builds categories and actions with every option. It needs no

@@ -16,11 +16,11 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/app"
-	"github.com/timzifer/appkit/mainthread"
-	"github.com/timzifer/appkit/menu"
+	"github.com/timzifer/go-macapp/app"
+	"github.com/timzifer/go-macapp/mainthread"
+	"github.com/timzifer/go-macapp/menu"
 
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 func init() { runtime.LockOSThread() }

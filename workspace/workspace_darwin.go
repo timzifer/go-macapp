@@ -12,14 +12,14 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // ErrNotOpened is returned when NSWorkspace could not open what it was
 // given: no application for the scheme, or a missing file.
-var ErrNotOpened = errors.New("appkit/workspace: could not open")
+var ErrNotOpened = errors.New("macapp/workspace: could not open")
 
 func workspace() objc.ID { return objc.ID(sym.ClsNSWorkspace).Send(sym.SelSharedWorkspace) }
 

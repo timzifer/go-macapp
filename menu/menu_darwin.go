@@ -17,13 +17,13 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/timzifer/appkit/image"
-	akobjc "github.com/timzifer/appkit/objc"
+	"github.com/timzifer/go-macapp/image"
+	akobjc "github.com/timzifer/go-objc"
 
-	"github.com/timzifer/appkit/internal/dispatch"
-	"github.com/timzifer/appkit/internal/nsapp"
-	"github.com/timzifer/appkit/internal/observe"
-	"github.com/timzifer/appkit/internal/sym"
+	"github.com/timzifer/go-macapp/internal/dispatch"
+	"github.com/timzifer/go-macapp/internal/nsapp"
+	"github.com/timzifer/go-macapp/internal/observe"
+	"github.com/timzifer/go-macapp/internal/sym"
 )
 
 // Modifier is a key-equivalent modifier (NSEventModifierFlags).
@@ -125,7 +125,7 @@ func register() error {
 	selOpen = objc.RegisterName("menuWillOpen:")
 	selClose = objc.RegisterName("menuDidClose:")
 	class, classErr = akobjc.RegisterClass(akobjc.ClassDef{
-		Name:      observe.UniqueName("GoAppKitMenuTarget"),
+		Name:      observe.UniqueName("GoMacappMenuTarget"),
 		Super:     sym.ClsNSObject,
 		Protocols: []string{"NSMenuDelegate"},
 		Methods: []objc.MethodDef{
